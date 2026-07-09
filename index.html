@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Cyber bullying — Report an Incident</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:#0d0d1a;color:#c8c8e8;
+  font-family:'Inter',sans-serif;font-size:15px;line-height:1.65;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:52px 16px 80px;
+}
+
+/* subtle bg glow */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(139,92,246,.1) 0%,transparent 65%);
+}
+
+/* HEADER */
+.page-header{
+  position:relative;z-index:1;
+  width:100%;max-width:620px;margin-bottom:36px;
+  padding-bottom:24px;border-bottom:1px solid rgba(139,92,246,.2);
+}
+.logo{
+  font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#7c3aed;margin-bottom:14px;display:flex;align-items:center;gap:6px;
+}
+.logo::before{content:'';width:6px;height:6px;border-radius:50%;background:#7c3aed;display:inline-block}
+h1{font-size:1.7rem;font-weight:700;color:#f0eeff;line-height:1.2;margin-bottom:7px}
+.subtitle{font-size:.88rem;color:#6b6b9a;max-width:460px}
+
+/* CARD */
+.card{position:relative;z-index:1;width:100%;max-width:620px}
+
+/* SECTION */
+.sec{margin-bottom:26px}
+.sec-title{
+  font-size:.67rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:#7c3aed;margin-bottom:13px;padding-bottom:9px;
+  border-bottom:1px solid rgba(139,92,246,.15);
+}
+
+/* FIELDS */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.fg label{font-size:.82rem;font-weight:600;color:#b0a8d8}
+.req{color:#a855f7;font-weight:400}
+
+.fg input,.fg select,.fg textarea{
+  background:#13132a;border:1.5px solid rgba(139,92,246,.2);
+  color:#f0eeff;padding:.65rem .9rem;border-radius:9px;
+  font-family:'Inter',sans-serif;font-size:.9rem;
+  outline:none;width:100%;transition:border-color .15s,box-shadow .15s;
+  -webkit-appearance:none;
+}
+.fg input::placeholder,.fg textarea::placeholder{color:#3d3d6b}
+.fg input:focus,.fg select:focus,.fg textarea:focus{
+  border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12);
+}
+.fg input.err,.fg select.err,.fg textarea.err{
+  border-color:#c084fc;box-shadow:0 0 0 3px rgba(192,132,252,.1);
+}
+.fg select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237c3aed' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;
+}
+.fg select option{background:#13132a;color:#f0eeff}
+.fg textarea{resize:vertical;min-height:110px}
+.err-msg{font-size:.76rem;color:#c084fc;display:none}
+.err-msg.on{display:block}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* UPLOAD */
+.upzone{
+  border:1.5px dashed rgba(139,92,246,.25);border-radius:9px;
+  padding:22px 16px;text-align:center;cursor:pointer;
+  position:relative;transition:border-color .15s,background .15s;
+}
+.upzone:hover,.upzone.drag{border-color:#7c3aed;background:rgba(124,58,237,.06)}
+.upzone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.up-icon{font-size:1.4rem;margin-bottom:6px}
+.up-text{font-size:.82rem;color:#4b4b7a}
+.up-text b{color:#a78bfa;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{
+  background:rgba(124,58,237,.1);border:1px solid rgba(139,92,246,.2);
+  color:#a78bfa;padding:.22rem .65rem;border-radius:5px;
+  font-size:.75rem;display:flex;align-items:center;gap:.35rem;
+  font-family:'Courier New',monospace;
+}
+.chip button{background:none;border:none;color:#6b21a8;cursor:pointer;font-size:.9rem;padding:0;line-height:1}
+.chip button:hover{color:#c084fc}
+
+/* ANON TOGGLE */
+.togrow{
+  display:flex;align-items:center;gap:12px;
+  border:1.5px solid rgba(139,92,246,.15);border-radius:9px;
+  padding:12px 14px;margin-bottom:13px;cursor:pointer;
+  background:rgba(124,58,237,.04);transition:border-color .15s;
+}
+.togrow:hover{border-color:rgba(139,92,246,.35)}
+.tog{position:relative;width:36px;height:20px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.sl{position:absolute;inset:0;background:#1e1e3f;border:1px solid rgba(139,92,246,.25);border-radius:20px;cursor:pointer;transition:.25s}
+.sl::before{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#4b4b7a;left:2px;top:2px;transition:.25s}
+.tog input:checked+.sl{background:#7c3aed;border-color:#7c3aed}
+.tog input:checked+.sl::before{transform:translateX(16px);background:#fff}
+.tog-title{font-size:.84rem;font-weight:600;color:#d0c8f8}
+.tog-sub{font-size:.76rem;color:#4b4b7a;margin-top:1px}
+
+/* CAPTCHA */
+.cap-row{
+  display:flex;align-items:center;gap:10px;
+  border:1.5px solid rgba(139,92,246,.15);border-radius:9px;
+  padding:12px 14px;margin-bottom:13px;
+  background:rgba(124,58,237,.04);
+}
+.cap-box{
+  width:20px;height:20px;border:1.5px solid rgba(139,92,246,.3);
+  border-radius:4px;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;transition:all .15s;color:#fff;
+}
+.cap-box.on{background:#7c3aed;border-color:#7c3aed}
+.cap-label{font-size:.82rem;color:#6b6b9a}
+
+/* CONSENT */
+.consent-row{display:flex;align-items:flex-start;gap:9px;margin-bottom:4px}
+.consent-row input[type=checkbox]{
+  margin-top:3px;flex-shrink:0;width:15px;height:15px;
+  cursor:pointer;accent-color:#7c3aed;
+}
+.consent-row label{font-size:.82rem;color:#6b6b9a;cursor:pointer}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:26px}
+.prog-track{background:rgba(139,92,246,.1);height:2px;border-radius:2px}
+.prog-fill{height:2px;background:linear-gradient(90deg,#7c3aed,#a855f7);border-radius:2px;width:0%;transition:width .35s}
+.prog-label{font-size:.7rem;color:#3d3d6b;text-align:right;margin-top:5px}
+
+/* DIVIDER */
+.divider{height:1px;background:rgba(139,92,246,.1);margin:0 0 26px}
+
+/* FOOTER */
+.form-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+  padding-top:20px;border-top:1px solid rgba(139,92,246,.1);
+}
+.foot-note{font-size:.76rem;color:#3d3d6b;display:flex;align-items:center;gap:4px}
+.btn-submit{
+  background:#7c3aed;color:#fff;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-weight:600;font-size:.9rem;
+  padding:.72rem 1.8rem;border-radius:9px;
+  display:flex;align-items:center;gap:6px;
+  transition:background .15s,box-shadow .15s,transform .12s;
+  box-shadow:0 4px 18px rgba(124,58,237,.3);
+}
+.btn-submit:hover{background:#6d28d9;box-shadow:0 6px 24px rgba(124,58,237,.45);transform:translateY(-1px)}
+.btn-submit:disabled{background:#2d1f5e;color:#6b6b9a;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* SUCCESS */
+.success{display:none;text-align:center;padding:52px 24px}
+.success.on{display:block}
+.succ-mark{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(124,58,237,.15);border:2px solid rgba(139,92,246,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin:0 auto 18px;
+}
+.succ-title{font-size:1.25rem;font-weight:700;color:#f0eeff;margin-bottom:8px}
+.succ-desc{font-size:.87rem;color:#6b6b9a;max-width:370px;margin:0 auto 20px}
+.succ-id{
+  display:inline-block;font-family:'Courier New',monospace;font-size:.8rem;
+  background:rgba(124,58,237,.1);border:1px solid rgba(139,92,246,.25);
+  color:#a78bfa;padding:.4rem 1rem;border-radius:6px;
+}
+.btn-reset{
+  margin-top:20px;background:none;
+  border:1.5px solid rgba(139,92,246,.25);color:#7c3aed;
+  font-family:'Inter',sans-serif;font-size:.84rem;font-weight:600;
+  padding:.6rem 1.4rem;border-radius:9px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.btn-reset:hover{border-color:#7c3aed;background:rgba(124,58,237,.08)}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:#1a1a35;border:1px solid rgba(139,92,246,.25);
+  color:#c8c8e8;border-radius:9px;
+  padding:.8rem 1.2rem;max-width:300px;
+  font-size:.82rem;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  transform:translateY(130%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  display:flex;gap:8px;align-items:center;
+}
+#toast.on{transform:translateY(0)}
+#toast .ti{font-size:1rem;flex-shrink:0}
+
+@media(max-width:540px){
+  .frow{grid-template-columns:1fr}
+  .form-foot{flex-direction:column}
+  .btn-submit{width:100%;justify-content:center}
+  h1{font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="logo">CyberShield</div>
+  <h1>Report an Incident</h1>
+  <p class="subtitle">All submissions are confidential and encrypted. You can choose to remain anonymous.</p>
+</header>
+
+<div class="card">
+
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="prog-label" id="progLabel">0% complete</div>
+  </div>
+
+  <form id="repForm" novalidate>
+
+    <!-- INCIDENT -->
+    <div class="sec">
+      <div class="sec-title">Incident details</div>
+
+      <div class="fg">
+        <label>Type of cyberbullying <span class="req">*</span></label>
+        <select id="bType" required>
+          <option value="">Select a type</option>
+          <option>Harassment / Threatening messages</option>
+          <option>Impersonation / Fake accounts</option>
+          <option>Non-consensual image sharing</option>
+          <option>Exclusion / Online isolation</option>
+          <option>Flaming / Online fights</option>
+          <option>Doxing / Private info exposed</option>
+          <option>Outing / Secrets exposed</option>
+          <option>Trolling</option>
+          <option>Cyberstalking</option>
+          <option>Grooming</option>
+          <option>Other</option>
+        </select>
+        <span class="err-msg" id="bTypeE">Please select the type of abuse.</span>
+      </div>
+
+      <div class="frow">
+        <div class="fg">
+          <label>Platform <span class="req">*</span></label>
+          <select id="plat" required>
+            <option value="">Select platform</option>
+            <option>Facebook</option><option>Instagram</option>
+            <option>Twitter / X</option><option>TikTok</option>
+            <option>Snapchat</option><option>WhatsApp</option>
+            <option>YouTube</option><option>Discord</option>
+            <option>Telegram</option><option>Online Gaming</option>
+            <option>Text / SMS</option><option>Email</option>
+            <option>Other</option>
+          </select>
+          <span class="err-msg" id="platE">Please select a platform.</span>
+        </div>
+        <div class="fg">
+          <label>Date of incident <span class="req">*</span></label>
+          <input type="date" id="iDate" required>
+          <span class="err-msg" id="iDateE">Please enter the date.</span>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Describe what happened <span class="req">*</span></label>
+        <textarea id="desc" placeholder="What happened, who was involved, how it affected you or the victim..." required></textarea>
+        <span class="err-msg" id="descE">Please describe the incident (minimum 30 characters).</span>
+      </div>
+
+      <div class="fg">
+        <label>Bully's username or profile URL <span style="color:#3d3d6b;font-weight:400">(optional)</span></label>
+        <input type="text" id="bullyU" placeholder="@username or link">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- EVIDENCE -->
+    <div class="sec">
+      <div class="sec-title">Evidence</div>
+      <div class="upzone" id="upZone">
+        <input type="file" id="fileIn" multiple accept="image/*,.pdf,.txt">
+        <div class="up-icon">📎</div>
+        <p class="up-text">Drag & drop or <b>browse files</b></p>
+        <p class="up-text" style="font-size:.73rem;margin-top:3px">Screenshots, images, PDFs · Max 10 MB each</p>
+      </div>
+      <div class="chips" id="fChips"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- CONTACT -->
+    <div class="sec">
+      <div class="sec-title">Your information</div>
+
+      <div class="togrow" onclick="document.getElementById('anonTog').click()">
+        <label class="tog" onclick="event.stopPropagation()">
+          <input type="checkbox" id="anonTog">
+          <span class="sl"></span>
+        </label>
+        <div>
+          <div class="tog-title">Submit anonymously</div>
+          <div class="tog-sub">Your identity stays hidden. No follow-up will be sent.</div>
+        </div>
+      </div>
+
+      <div id="cFields">
+        <div class="frow">
+          <div class="fg"><label>Name</label><input type="text" id="rName" placeholder="Full name"></div>
+          <div class="fg">
+            <label>Age group</label>
+            <select id="rAge">
+              <option value="">Select</option>
+              <option>Under 13</option><option>13–17</option>
+              <option>18–24</option><option>25–34</option>
+              <option>35+</option><option>Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg">
+            <label>Email</label>
+            <input type="email" id="rEmail" placeholder="your@email.com">
+            <span class="err-msg" id="rEmailE">Enter a valid email address.</span>
+          </div>
+          <div class="fg">
+            <label>Phone <span style="color:#3d3d6b;font-weight:400">(optional)</span></label>
+            <input type="tel" id="rPhone" placeholder="+263xxxx">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Your role</label>
+          <select id="rRole">
+            <option value="">Select your role</option>
+            <option>Victim</option><option>Witness / Bystander</option>
+            <option>Parent / Guardian</option><option>Teacher / Staff</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- VERIFICATION -->
+    <div class="sec">
+      <div class="sec-title">Verification</div>
+      <div class="cap-row">
+        <div class="cap-box" id="capBox" onclick="toggleCap()"></div>
+        <span class="cap-label">I'm not a robot — this report is genuine</span>
+      </div>
+      <div class="consent-row">
+        <input type="checkbox" id="consentCk">
+        <label for="consentCk">The information in this report is truthful, and I consent to it being reviewed by authorised staff to address cyberbullying. <span class="req">*</span></label>
+      </div>
+      <span class="err-msg" id="consentE" style="margin-top:4px">Please confirm before submitting.</span>
+    </div>
+
+    <div class="form-foot">
+      <span class="foot-note">🔒 Encrypted & confidential</span>
+      <button type="submit" class="btn-submit" id="subBtn">Submit report</button>
+    </div>
+  </form>
+
+  <!-- SUCCESS -->
+  <div class="success" id="succPanel">
+    <div class="succ-mark">✓</div>
+    <div class="succ-title">Report submitted</div>
+    <p class="succ-desc">Your report has been received and encrypted. Our team will review it within 48 hours.</p>
+    <div class="succ-id" id="succId"></div>
+    <br>
+    <button class="btn-reset" onclick="resetForm()">Submit another report</button>
+  </div>
+
+</div>
+
+<div id="toast"><span class="ti" id="tIcon"></span><span id="tMsg"></span></div>
+
+<script>
+document.getElementById('anonTog').addEventListener('change',function(){
+  document.getElementById('cFields').style.display=this.checked?'none':'block';
+});
+
+let capOn=false;
+function toggleCap(){
+  capOn=!capOn;
+  const b=document.getElementById('capBox');
+  b.classList.toggle('on',capOn);
+  b.textContent=capOn?'✓':'';
+}
+
+let files=[];
+const fIn=document.getElementById('fileIn'),chips=document.getElementById('fChips'),uz=document.getElementById('upZone');
+fIn.addEventListener('change',e=>add(e.target.files));
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag')});
+uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');add(e.dataTransfer.files)});
+function add(list){
+  Array.from(list).forEach(f=>{
+    if(f.size>10*1024*1024){toast('⚠️',f.name+' exceeds 10 MB.');return}
+    if(!files.find(x=>x.name===f.name&&x.size===f.size)){files.push(f);render()}
+  });
+}
+function rm(i){files.splice(i,1);render()}
+function render(){
+  chips.innerHTML=files.map((f,i)=>`<div class="chip">${f.name.length>24?f.name.slice(0,22)+'…':f.name}<button onclick="rm(${i})">×</button></div>`).join('');
+}
+
+const tracked=['bType','plat','iDate','desc'];
+function upProg(){
+  const f=tracked.filter(id=>document.getElementById(id)?.value.trim()).length;
+  const c=document.getElementById('consentCk').checked?1:0;
+  const pct=Math.round((f+c)/(tracked.length+1)*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=pct+'% complete';
+}
+document.getElementById('repForm').addEventListener('input',upProg);
+document.getElementById('consentCk').addEventListener('change',upProg);
+document.getElementById('iDate').max=new Date().toISOString().split('T')[0];
+
+function setErr(id,msg){const el=document.getElementById(id),em=document.getElementById(id+'E');if(el)el.classList.add('err');if(em){if(msg)em.textContent=msg;em.classList.add('on')}}
+function clr(id){const el=document.getElementById(id),em=document.getElementById(id+'E');if(el)el.classList.remove('err');if(em)em.classList.remove('on')}
+['bType','plat','iDate','desc','rEmail'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('input',()=>clr(id));el.addEventListener('change',()=>clr(id))}});
+
+document.getElementById('repForm').addEventListener('submit',function(e){
+  e.preventDefault();let ok=true;
+  const anon=document.getElementById('anonTog').checked;
+  ['bType','plat','iDate','desc','rEmail','consent'].forEach(id=>clr(id));
+  if(!document.getElementById('bType').value){setErr('bType');ok=false}
+  if(!document.getElementById('plat').value){setErr('plat');ok=false}
+  if(!document.getElementById('iDate').value){setErr('iDate');ok=false}
+  if(document.getElementById('desc').value.trim().length<30){setErr('desc','Please describe the incident (minimum 30 characters).');ok=false}
+  if(!anon){const em=document.getElementById('rEmail').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){setErr('rEmail');ok=false}}
+  if(!capOn){toast('⚠️','Please check the verification box.');ok=false}
+  if(!document.getElementById('consentCk').checked){document.getElementById('consentE').classList.add('on');ok=false}
+  if(!ok){toast('⚠️','Please fix the highlighted fields.');return}
+  const btn=document.getElementById('subBtn');
+  btn.disabled=true;btn.textContent='Submitting…';
+  setTimeout(()=>{
+    const id='CS-'+Date.now().toString(36).toUpperCase();
+    document.getElementById('succId').textContent='Report ID: '+id;
+    document.getElementById('repForm').style.display='none';
+    document.getElementById('succPanel').classList.add('on');
+    toast('✓','Report submitted successfully.');
+  },1600);
+});
+
+function resetForm(){
+  document.getElementById('repForm').reset();
+  document.getElementById('repForm').style.display='block';
+  document.getElementById('succPanel').classList.remove('on');
+  document.getElementById('subBtn').disabled=false;
+  document.getElementById('subBtn').textContent='Submit report';
+  files=[];render();capOn=false;
+  const b=document.getElementById('capBox');b.classList.remove('on');b.textContent='';
+  document.getElementById('cFields').style.display='block';
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('progLabel').textContent='0% complete';
+}
+
+let tt;
+function toast(icon,msg){
+  if(msg===undefined){msg=icon;icon=''}
+  document.getElementById('tIcon').textContent=icon;
+  document.getElementById('tMsg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>t.classList.remove('on'),3800);
+}
+</script>
+</body>
+</html>
